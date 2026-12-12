@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Manage Categories · SkillSwap{% endblock %}
+{% block content %}
+<section class="hero compact"><div><p class="eyebrow">Super administration</p><h1>Manage categories</h1><p>Create, rename, and remove skill categories.</p></div><a class="secondary-button" href="{% url 'moderation' %}">Back to moderation</a></section>
+<div class="management-grid">
+    <form class="form-card" method="post">{% csrf_token %}<h2>{% if editing %}Edit category{% else %}New category{% endif %}</h2>{{ form.non_field_errors }}{% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}<button class="button full" type="submit">Save category</button>{% if editing %}<a class="secondary-button full" href="{% url 'category_manage' %}">Cancel</a>{% endif %}</form>
+    <div class="management-list">{% for category in categories %}<article><div><h3>{{ category.name }}</h3><p>/{{ category.slug }}</p></div><div class="inline-actions"><a class="secondary-button small" href="{% url 'category_edit' category.pk %}">Edit</a><form action="{% url 'category_delete' category.pk %}" method="post" onsubmit="return confirm('Delete this category?')">{% csrf_token %}<button class="danger-button small" type="submit">Delete</button></form></div></article>{% endfor %}</div>
+</div>
+{% endblock %}

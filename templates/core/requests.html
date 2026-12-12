@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}My Requests · SkillSwap{% endblock %}
+{% block content %}
+<section class="hero compact"><div><p class="eyebrow">Lesson dashboard</p><h1>My Requests</h1><p>Track lessons you requested and requests from learners.</p></div></section>
+<div class="request-columns">
+    <section><h2>Sent requests</h2>
+        {% for item in sent_requests %}<article class="request-card"><div><span class="status {{ item.status }}">{{ item.get_status_display }}</span><small>{{ item.created_at|date:"M j, Y" }}</small></div><h3><a href="{% url 'offer_detail' item.offer.pk %}">{{ item.offer.title }}</a></h3><p>Mentor: <a href="{% url 'profile' item.offer.author.username %}">@{{ item.offer.author.username }}</a></p>{% if item.message %}<blockquote>{{ item.message }}</blockquote>{% endif %}<div class="inline-actions">{% if item.status == 'pending' or item.status == 'accepted' %}<form action="{% url 'request_status' item.pk 'cancel' %}" method="post">{% csrf_token %}<button class="danger-button small" type="submit">Cancel</button></form>{% elif item.status == 'completed' %}<a class="button small" href="{% url 'review_manage' item.pk %}">{% if item.review %}Edit review{% else %}Leave a review{% endif %}</a>{% endif %}</div></article>{% empty %}<div class="empty-state"><p>You have not sent any requests.</p></div>{% endfor %}
+    </section>
+    <section><h2>Received requests</h2>
+        {% for item in received_requests %}<article class="request-card"><div><span class="status {{ item.status }}">{{ item.get_status_display }}</span><small>{{ item.created_at|date:"M j, Y" }}</small></div><h3><a href="{% url 'offer_detail' item.offer.pk %}">{{ item.offer.title }}</a></h3><p>From: <a href="{% url 'profile' item.requester.username %}">@{{ item.requester.username }}</a></p>{% if item.message %}<blockquote>{{ item.message }}</blockquote>{% endif %}<div class="inline-actions">{% if item.status == 'pending' %}<form action="{% url 'request_status' item.pk 'accept' %}" method="post">{% csrf_token %}<button class="button small" type="submit">Accept</button></form><form action="{% url 'request_status' item.pk 'reject' %}" method="post">{% csrf_token %}<button class="danger-button small" type="submit">Reject</button></form>{% elif item.status == 'accepted' %}<form action="{% url 'request_status' item.pk 'complete' %}" method="post">{% csrf_token %}<button class="button small" type="submit">Mark completed</button></form>{% endif %}</div></article>{% empty %}<div class="empty-state"><p>No one has requested your lessons yet.</p></div>{% endfor %}
+    </section>
+</div>
+{% endblock %}

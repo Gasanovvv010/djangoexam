@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Mentors · SkillSwap{% endblock %}
+{% block content %}
+<section class="hero compact"><div><p class="eyebrow">Meet the community</p><h1>Mentors</h1><p>Learn from members who have published skills to share.</p></div></section>
+<section class="mentor-grid">
+    {% for mentor in mentors %}<article class="mentor-list-card">{% if mentor.avatar %}<img class="profile-avatar" src="{{ mentor.avatar.url }}" alt="{{ mentor.username }}">{% else %}<span class="profile-avatar fallback">{{ mentor.username|first|upper }}</span>{% endif %}<h2>{{ mentor.username }}</h2><p>{{ mentor.bio|default:"Ready to share useful skills."|truncatewords:18 }}</p><div class="mini-stats"><span>★ {{ mentor.average|default:"0.0"|floatformat:1 }}</span><span>{{ mentor.offer_total }} offers</span><span>{{ mentor.completed_total }} lessons</span></div><a class="secondary-button full" href="{% url 'profile' mentor.username %}">View profile</a></article>{% empty %}<div class="empty-state"><h2>No mentors yet</h2></div>{% endfor %}
+</section>
+{% endblock %}

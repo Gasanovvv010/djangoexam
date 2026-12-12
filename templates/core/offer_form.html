@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }} · SkillSwap{% endblock %}
+{% block content %}
+<section class="form-page">
+    <div class="form-heading"><p class="eyebrow">Share your knowledge</p><h1>{{ page_title }}</h1><p>Give learners enough detail to understand what you can teach.</p></div>
+    <form class="form-card" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
+        <div class="form-actions">{% if user.is_staff and offer %}<button class="button" type="submit">Save changes</button>{% else %}<button class="secondary-button" type="submit" name="save_draft">Save draft</button><button class="button" type="submit">Send for review</button>{% endif %}</div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}{{ offer.title }} · SkillSwap{% endblock %}
+{% block content %}
+<div class="detail-layout">
+    <section class="detail-main">
+        <div class="detail-image">{% if offer.image %}<img src="{{ offer.image.url }}" alt="{{ offer.title }}">{% endif %}</div>
+        <div class="detail-heading">
+            <div class="chips"><span>{{ offer.category.name }}</span><span>{{ offer.get_level_display }}</span><span>{{ offer.get_lesson_format_display }}</span></div>
+            <h1>{{ offer.title }}</h1>
+            <div class="detail-stats"><span class="rating">★ {{ offer.average|default:"0.0"|floatformat:1 }} ({{ offer.rating_total }} ratings)</span><span>{{ offer.completed_total }} completed lessons</span><span>{{ offer.created_at|date:"M j, Y" }}</span></div>
+        </div>
+        <div class="content-card"><h2>About this lesson</h2><p>{{ offer.description|linebreaksbr }}</p><p><strong>Duration:</strong> {{ offer.duration_minutes }} minutes</p></div>
+        <section class="content-card">
+            <h2>Student reviews</h2>
+            {% for review in offer.reviews.all %}
+                <article class="review">
+                    <div><strong>@{{ review.author.username }}</strong><span class="rating">★ {{ review.rating }}</span></div>
+                    <p>{{ review.text }}</p>
+                    <small>{{ review.updated_at|date:"M j, Y" }}</small>
+                    {% if user == review.author or user.is_staff %}
+                        <form action="{% url 'review_delete' review.pk %}" method="post" onsubmit="return confirm('Delete this review?')">{% csrf_token %}<button class="text-danger" type="submit">Delete review</button></form>
+                    {% endif %}
+                </article>
+            {% empty %}<p class="muted">No reviews yet.</p>{% endfor %}
+        </section>
+    </section>
+    <aside>
+        <div class="mentor-card">
+            <p class="eyebrow">Your mentor</p>
+            <div class="mentor-row">
+                {% if offer.author.avatar %}<img class="avatar" src="{{ offer.author.avatar.url }}" alt="{{ offer.author.username }}">{% else %}<span class="avatar fallback">{{ offer.author.username|first|upper }}</span>{% endif %}
+                <div><h3>{{ offer.author.username }}</h3><span>★ {{ offer.author.average_rating }}</span></div>
+            </div>
+            <p>{{ offer.author.bio|default:"This mentor has not added a bio yet."|truncatewords:30 }}</p>
+            <a class="secondary-button full" href="{% url 'profile' offer.author.username %}">View profile</a>
+        </div>
+        <div class="action-card">
+            {% if offer.status != 'published' %}<p class="status {{ offer.status }}">{{ offer.get_status_display }}</p>{% endif %}
+            {% if user.is_authenticated and user != offer.author and offer.status == 'published' %}
+                {% if not has_active_request %}<a class="button full" href="{% url 'request_create' offer.pk %}">Request a lesson</a>{% else %}<p class="notice">You have an active request.</p>{% endif %}
+                <form action="{% url 'toggle_favorite' offer.pk %}" method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="secondary-button full" type="submit">{% if is_favorite %}Remove from favorites{% else %}Add to favorites{% endif %}</button></form>
+            {% elif not user.is_authenticated %}
+                <a class="button full" href="{% url 'login' %}?next={{ request.path }}">Log in to request</a>
+            {% endif %}
+            {% if user == offer.author or user.is_staff %}
+                <a class="secondary-button full" href="{% url 'offer_edit' offer.pk %}">Edit offer</a>
+                <form action="{% url 'offer_delete' offer.pk %}" method="post" onsubmit="return confirm('Delete this offer?')">{% csrf_token %}<button class="danger-button full" type="submit">Delete offer</button></form>
+            {% endif %}
+        </div>
+    </aside>
+</div>
+{% endblock %}

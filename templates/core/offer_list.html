@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }} · SkillSwap{% endblock %}
+{% block content %}
+<section class="hero compact">
+    <div>
+        <p class="eyebrow">Learn from people</p>
+        <h1>{{ page_title }}</h1>
+        <p>Find practical lessons from mentors who are ready to share their skills.</p>
+    </div>
+    {% if user.is_authenticated %}<a class="button" href="{% url 'offer_create' %}">Create an offer</a>{% endif %}
+</section>
+{% if not hide_filters %}
+<form class="filters" method="get">
+    <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search by title">
+    <select name="category">
+        <option value="">All categories</option>
+        {% for category in categories %}<option value="{{ category.slug }}" {% if request.GET.category == category.slug %}selected{% endif %}>{{ category.name }}</option>{% endfor %}
+    </select>
+    <select name="level">
+        <option value="">All levels</option>
+        <option value="beginner" {% if request.GET.level == 'beginner' %}selected{% endif %}>Beginner</option>
+        <option value="intermediate" {% if request.GET.level == 'intermediate' %}selected{% endif %}>Intermediate</option>
+        <option value="advanced" {% if request.GET.level == 'advanced' %}selected{% endif %}>Advanced</option>
+    </select>
+    <select name="format">
+        <option value="">Any format</option>
+        <option value="online" {% if request.GET.format == 'online' %}selected{% endif %}>Online</option>
+        <option value="offline" {% if request.GET.format == 'offline' %}selected{% endif %}>Offline</option>
+    </select>
+    <select name="rating">
+        <option value="">Any rating</option>
+        {% for number in "54321" %}<option value="{{ number }}" {% if request.GET.rating == number %}selected{% endif %}>{{ number }}+ stars</option>{% endfor %}
+    </select>
+    <button class="button" type="submit">Find skills</button>
+</form>
+{% endif %}
+<section class="offer-grid">
+    {% for offer in offers %}
+        {% include 'core/_offer_card.html' %}
+    {% empty %}
+        <div class="empty-state"><h2>No offers found</h2><p>Try changing the filters or come back later.</p></div>
+    {% endfor %}
+</section>
+{% endblock %}

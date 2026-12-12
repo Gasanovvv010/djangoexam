@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.username }} · SkillSwap{% endblock %}
+{% block content %}
+<section class="profile-header">
+    {% if profile_user.avatar %}<img class="profile-avatar" src="{{ profile_user.avatar.url }}" alt="{{ profile_user.username }}">{% else %}<span class="profile-avatar fallback">{{ profile_user.username|first|upper }}</span>{% endif %}
+    <div class="profile-info"><p class="eyebrow">SkillSwap mentor</p><h1>{{ profile_user.username }}</h1><p>{{ profile_user.bio|default:"No profile description yet." }}</p></div>
+    {% if user == profile_user %}<a class="secondary-button" href="{% url 'profile_edit' %}">Edit profile</a>{% endif %}
+</section>
+<div class="stat-row">
+    <div><strong>{{ average_rating|floatformat:1 }}</strong><span>Average rating</span></div>
+    <div><strong>{{ offers|length }}</strong><span>Published offers</span></div>
+    <div><strong>{{ completed_count }}</strong><span>Completed lessons</span></div>
+</div>
+<section class="section-block"><div class="section-heading"><h2>Offers by {{ profile_user.username }}</h2></div><div class="offer-grid">{% for offer in offers %}{% include 'core/_offer_card.html' %}{% empty %}<div class="empty-state"><p>No published offers yet.</p></div>{% endfor %}</div></section>
+<section class="content-card reviews-block"><h2>Reviews about {{ profile_user.username }}</h2>{% for review in reviews %}<article class="review"><div><strong>@{{ review.author.username }}</strong><span class="rating">★ {{ review.rating }}</span></div><a href="{% url 'offer_detail' review.offer.pk %}">{{ review.offer.title }}</a><p>{{ review.text }}</p></article>{% empty %}<p class="muted">No reviews yet.</p>{% endfor %}</section>
+{% endblock %}

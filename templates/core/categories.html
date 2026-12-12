@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Categories · SkillSwap{% endblock %}
+{% block content %}
+<section class="hero compact"><div><p class="eyebrow">Browse by topic</p><h1>Categories</h1><p>Pick an area and find someone who can help you grow.</p></div>{% if user.is_superuser %}<a class="secondary-button" href="{% url 'category_manage' %}">Manage categories</a>{% endif %}</section>
+<section class="category-grid">
+    {% for category in categories %}<a class="category-card" href="{{ category.get_absolute_url }}"><span>{{ category.name|first }}</span><div><h2>{{ category.name }}</h2><p>{{ category.published_count }} offer{{ category.published_count|pluralize }}</p></div><b>→</b></a>{% endfor %}
+</section>
+{% endblock %}

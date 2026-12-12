@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Moderation · SkillSwap{% endblock %}
+{% block content %}
+<section class="hero compact"><div><p class="eyebrow">Administration</p><h1>Offer moderation</h1><p>Review new and updated offers before they become public.</p></div><div class="inline-actions"><a class="secondary-button" href="{% url 'user_management' %}">Manage users</a>{% if user.is_superuser %}<a class="secondary-button" href="{% url 'category_manage' %}">Categories</a>{% endif %}</div></section>
+<div class="management-list">
+    {% for offer in offers %}<article><div><span class="status pending">Pending</span><h2><a href="{% url 'offer_detail' offer.pk %}">{{ offer.title }}</a></h2><p>by @{{ offer.author.username }} · {{ offer.category.name }} · {{ offer.created_at|date:"M j, Y H:i" }}</p></div><div class="inline-actions"><a class="secondary-button small" href="{% url 'offer_edit' offer.pk %}">Edit</a><form action="{% url 'moderate_offer' offer.pk 'publish' %}" method="post">{% csrf_token %}<button class="button small" type="submit">Publish</button></form><form action="{% url 'moderate_offer' offer.pk 'reject' %}" method="post">{% csrf_token %}<button class="danger-button small" type="submit">Reject</button></form></div></article>{% empty %}<div class="empty-state"><h2>Queue is clear</h2><p>There are no offers waiting for review.</p></div>{% endfor %}
+</div>
+{% endblock %}
